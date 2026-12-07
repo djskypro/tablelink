@@ -441,3 +441,20 @@ window.showUpsellModal = function(drinks, restaurantName) {
     });
     modal.style.display = 'flex';
 };
+
+window.updateUpsellCount = function(index, change) {
+    const el = document.getElementById(`upsell-count-${index}`);
+    if (!el) return;
+    let current = parseInt(el.textContent);
+    let newCount = current + change;
+    if (newCount < 1) newCount = 1;
+    el.textContent = newCount;
+};
+
+window.confirmUpsellDrink = function(id, name, price, restaurantName, index) {
+    const qty = parseInt(document.getElementById(`upsell-count-${index}`).textContent);
+    for (let i = 0; i < qty; i++) {
+        addToCart(id, name, price, restaurantName, null);
+    }
+    document.getElementById('upsellDrinksModal').style.display='none';
+};
