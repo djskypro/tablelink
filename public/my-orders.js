@@ -111,7 +111,26 @@ window.showTicketFromOrders = async function(orderId) {
 };
 
 function listenToOrderUpdates() {
-    supabaseClient.channel('customer-orders')
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `customer_id=eq.${currentUser.id}` }, (payload) => { fetchMyOrders(true); }).subscribe();
+    // Use a unique channel name so it doesn't clash on reload
+    const channelName = 'customer-order-updates-' + currentUser.id;
+    
+    supabaseClient
+        .channel(channelName)
+        .on(
+            'postgres_changes',
+            { 
+                event: 'UPDATE', 
+                schema: 'public', 
+                table: 'orders',
+                filter: `customer_id=eq.${currentUser.id}` // Only listen to THIS user's orders
+            },
+            (payload) => {
+                console.log('Order status changed live!', payload.new.status);
+                fetchMyOrders(true); // Re-fetch silently
+            }
+        )
+        .subscribe((status) => {
+            console.log('Realtime status:', status);
+        });
 }
 initOrders();
