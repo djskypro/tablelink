@@ -321,11 +321,20 @@
                         <div class="card setup-form">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                                 <h3 style="margin: 0;">Add Menu Item</h3>
+                                <button onclick="openDrinksManager()" style="background: #e85d04; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; cursor: pointer; margin-left: auto; margin-right: 10px;">🥤 Manage Drinks</button>
                                 <span id="dishLimitBadge" style="font-size: 0.75rem; background: #e2e8f0; color: #1e293b; padding: 4px 8px; border-radius: 6px; font-weight: bold;">Loading...</span>
                             </div>
                             <input type="text" id="menu-name" placeholder="Dish Name">
                             <input type="text" id="menu-desc" placeholder="Description">
                             <input type="number" id="menu-price" placeholder="Price in UGX">
+                            
+                            <!-- Attach Drink Button -->
+                            <div id="attach-drink-wrapper" style="margin-bottom: 15px; display: none;">
+                                <button type="button" onclick="openAttachDrinkModal()" style="width: 100%; background: #F1F5F9; color: #0F172A; border: 1px dashed #CBD5E1; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                                    ➕ Attach a Drink to this Dish
+                                </button>
+                                <div id="attached-drinks-list" style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;"></div>
+                            </div>
                             <input type="file" id="menu-image" accept="image/*" style="padding:12px; border:1px solid #cbd5e1; border-radius:10px; width:100%; margin-bottom:15px; box-sizing:border-box;">
                             <button id="add-menu-btn" class="btn-primary">Upload Dish</button>
                         </div>
@@ -391,6 +400,40 @@
     <button id="refreshOrdersBtn" onclick="manualRefreshOrders()" style="display: none; position: fixed; bottom: 90px; right: 20px; background: #e85d04; color: white; border: none; padding: 12px 20px; border-radius: 50px; font-weight: bold; font-size: 1rem; box-shadow: 0 4px 15px rgba(232,93,4,0.4); z-index: 999; cursor: pointer; align-items: center; gap: 8px;">
         <span id="refreshIcon" style="display: inline-block; transition: transform 0.3s;">🔄</span> Check New Orders
     </button>
+
+
+    <!-- DRINKS MANAGER MODAL -->
+    <div id="drinksManagerModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.7); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; width: 100%; max-width: 500px; border-radius: 16px; padding: 20px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0;">🥤 Manage Drinks</h3>
+                <button onclick="document.getElementById('drinksManagerModal').style.display='none'" style="background: #F1F5F9; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✖</button>
+            </div>
+            
+            <div style="background: #F8FAFC; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <h4 style="margin: 0;">Add a Drink</h4>
+                    <span id="drinkLimitBadge" style="font-size: 0.75rem; background: #E2E8F0; padding: 4px 8px; border-radius: 6px; font-weight: bold;">Loading...</span>
+                </div>
+                <input type="text" id="drink-name" placeholder="Drink Name" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #CBD5E1;">
+                <input type="number" id="drink-price" placeholder="Price (UGX)" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #CBD5E1;">
+                <input type="file" id="drink-image" accept="image/*" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #CBD5E1;">
+                <button id="add-drink-btn" class="btn-primary" style="width:100%;">Upload Drink</button>
+            </div>
+
+            <h4>Your Drinks</h4>
+            <div id="drink-list-container">Loading...</div>
+        </div>
+    </div>
+
+    <!-- ATTACH DRINK MODAL -->
+    <div id="attachDrinkModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.7); backdrop-filter: blur(5px); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; width: 100%; max-width: 400px; border-radius: 16px; padding: 20px;">
+            <h3 style="margin-top: 0;">Select Drinks to Attach</h3>
+            <div id="attachDrinkChecklist" style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;"></div>
+            <button onclick="saveAttachedDrinks()" class="btn-primary" style="width: 100%;">Save Attachments</button>
+        </div>
+    </div>
 
 </body>
 </html>

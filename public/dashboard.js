@@ -360,7 +360,16 @@ document.getElementById('add-menu-btn').addEventListener('click', async () => {
         if (uploadError) { alert("Upload failed: " + uploadError.message); btn.textContent = "Upload Dish"; btn.disabled = false; return; }
         imageUrl = supabaseClient.storage.from('menu-images').getPublicUrl(filePath).data.publicUrl;
     }
-    const { error } = await supabaseClient.from('menu_items').insert([{ category_id: myCategoryId, restaurant_id: myRestaurant.id, name: name, description: desc, price_ugx: price, image_url: imageUrl, is_available: true }]);
+    const { error } = await supabaseClient.from('menu_items').insert([{ 
+        category_id: myCategoryId, 
+        restaurant_id: myRestaurant.id, 
+        name: name, 
+        description: desc, 
+        price_ugx: price, 
+        image_url: imageUrl, 
+        is_available: true,
+        attached_drinks: attachedDrinksArray // <--- Saves the drinks!
+    }]);
     if (error) alert("Error: " + error.message);
     else { document.getElementById('menu-name').value = ''; document.getElementById('menu-desc').value = ''; document.getElementById('menu-price').value = ''; fileInput.value = ''; fetchMenuItems(); }
     btn.textContent = "Upload Dish"; btn.disabled = false;
@@ -594,3 +603,135 @@ function isValidOrderForRevenue(status) {
     // Only count orders that were actually accepted or completed
     return ['accepted', 'preparing', 'ready', 'completed', 'delivered'].includes(status);
 }
+
+// Ensure the attach button is visible when adding a dish
+setTimeout(() => {
+    const wrapper = document.getElementById('attach-drink-wrapper');
+    if (wrapper) wrapper.style.display = 'block';
+}, 1000);
+
+let attachedDrinksArray = []; // Stores drinks for the current dish being added
+
+window.openDrinksManager = async function() {
+    document.getElementById('drinksManagerModal').style.display = 'flex';
+    fetchDrinks();
+};
+
+async function fetchDrinks() {
+    if (!myRestaurant) return;
+    const container = document.getElementById('drink-list-container');
+    const badge = document.getElementById('drinkLimitBadge');
+    container.innerHTML = 'Loading...';
+
+    // Find or create the Drinks category
+    let { data: cat } = await supabaseClient.from('menu_categories').select('id').eq('restaurant_id', myRestaurant.id).eq('name', 'Drinks').limit(1);
+    if (!cat || cat.length === 0) {
+        const { data: newCat } = await supabaseClient.from('menu_categories').insert([{ restaurant_id: myRestaurant.id, name: 'Drinks' }]).select();
+        cat = newCat;
+    }
+    const catId = cat[0].id;
+
+    const { data: drinks } = await supabaseClient.from('menu_items').select('*').eq('category_id', catId).order('created_at', { ascending: false });
+    
+    const tier = myRestaurant.subscription_tier || 'free';
+    const limit = tier === 'free' ? 5 : tier === 'vip' ? 30 : 'Unlimited';
+    const count = drinks ? drinks.length : 0;
+    badge.textContent = `${count} / ${limit} Drinks`;
+
+    if (!drinks || drinks.length === 0) {
+        container.innerHTML = '<p style="color:#64748b; text-align:center;">No drinks uploaded yet.</p>';
+        return;
+    }
+
+    container.innerHTML = '';
+    drinks.forEach(drink => {
+        container.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #e2e8f0;">
+                <div><strong style="color:#0f172a;">${drink.name}</strong><br><span style="font-size:0.8rem; color:#64748b;">UGX ${drink.price_ugx.toLocaleString()}</span></div>
+                <button onclick="deleteMenuItem('${drink.id}'); setTimeout(fetchDrinks, 500);" style="background:#fee2e2; color:#dc2626; border:none; padding:6px 10px; border-radius:6px; font-weight:bold; cursor:pointer;">🗑️</button>
+            </div>
+        `;
+    });
+}
+
+document.getElementById('add-drink-btn')?.addEventListener('click', async () => {
+    const name = document.getElementById('drink-name').value.trim();
+    const price = parseInt(document.getElementById('drink-price').value, 10);
+    const fileInput = document.getElementById('drink-image');
+    const btn = document.getElementById('add-drink-btn');
+
+    if (!name || !price) return alert("Fill in drink name and price.");
+    
+    const tier = myRestaurant.subscription_tier || 'free';
+    const { data: cat } = await supabaseClient.from('menu_categories').select('id').eq('restaurant_id', myRestaurant.id).eq('name', 'Drinks').limit(1);
+    if (cat && cat.length > 0) {
+        const { count } = await supabaseClient.from('menu_items').select('*', { count: 'exact', head: true }).eq('category_id', cat[0].id);
+        if (tier === 'free' && count >= 5) return alert("🔒 FREE PLAN LIMIT: You can only add 5 drinks. Upgrade to VIP for 30 drinks.");
+        if (tier === 'vip' && count >= 30) return alert("🔒 VIP PLAN LIMIT: You can only add 30 drinks. Upgrade to VVIP for unlimited drinks.");
+    }
+
+    btn.textContent = "Uploading..."; btn.disabled = true;
+    let imageUrl = null;
+
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0]; const fileExt = file.name.split('.').pop(); const filePath = `${myRestaurant.id}/${Math.random()}.${fileExt}`;
+        const { error: uploadError } = await supabaseClient.storage.from('menu-images').upload(filePath, file);
+        if (uploadError) { alert("Upload failed: " + uploadError.message); btn.textContent = "Upload Drink"; btn.disabled = false; return; }
+        imageUrl = supabaseClient.storage.from('menu-images').getPublicUrl(filePath).data.publicUrl;
+    }
+
+    const { error } = await supabaseClient.from('menu_items').insert([{ 
+        category_id: cat[0].id, restaurant_id: myRestaurant.id, name: name, price_ugx: price, image_url: imageUrl, is_available: true 
+    }]);
+
+    if (error) alert("Error: " + error.message);
+    else { 
+        document.getElementById('drink-name').value = ''; document.getElementById('drink-price').value = ''; fileInput.value = ''; 
+        fetchDrinks(); 
+    }
+    btn.textContent = "Upload Drink"; btn.disabled = false;
+});
+
+window.openAttachDrinkModal = async function() {
+    document.getElementById('attachDrinkModal').style.display = 'flex';
+    const checklist = document.getElementById('attachDrinkChecklist');
+    checklist.innerHTML = 'Loading drinks...';
+
+    const { data: cat } = await supabaseClient.from('menu_categories').select('id').eq('restaurant_id', myRestaurant.id).eq('name', 'Drinks').limit(1);
+    if (!cat || cat.length === 0) {
+        checklist.innerHTML = '<p>No drinks uploaded yet.</p>';
+        return;
+    }
+
+    const { data: drinks } = await supabaseClient.from('menu_items').select('id, name, price_ugx').eq('category_id', cat[0].id);
+    
+    if (!drinks || drinks.length === 0) {
+        checklist.innerHTML = '<p>No drinks uploaded yet. Go to Manage Drinks to add some.</p>';
+        return;
+    }
+
+    checklist.innerHTML = '';
+    drinks.forEach(drink => {
+        const isChecked = attachedDrinksArray.includes(drink.id) ? 'checked' : '';
+        checklist.innerHTML += `
+            <label style="display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #eee; cursor:pointer;">
+                <input type="checkbox" value="${drink.id}" class="attach-checkbox" ${isChecked} style="width:20px; height:20px;">
+                <span><strong>${drink.name}</strong> - UGX ${drink.price_ugx.toLocaleString()}</span>
+            </label>
+        `;
+    });
+};
+
+window.saveAttachedDrinks = function() {
+    const checkboxes = document.querySelectorAll('.attach-checkbox:checked');
+    attachedDrinksArray = Array.from(checkboxes).map(cb => cb.value);
+    
+    const display = document.getElementById('attached-drinks-list');
+    if (attachedDrinksArray.length > 0) {
+        display.innerHTML = `<span style="background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:6px; font-size:0.8rem; font-weight:bold;">✅ ${attachedDrinksArray.length} drink(s) attached</span>`;
+    } else {
+        display.innerHTML = '';
+    }
+    
+    document.getElementById('attachDrinkModal').style.display = 'none';
+};
