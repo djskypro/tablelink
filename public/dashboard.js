@@ -266,7 +266,45 @@ function listenToNewOrders() {
 }
 
 window.updateOrderStatus = async function(orderId, newStatus) {
-    await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId); fetchOrders();
+    // 1. Get the order details first so we know the customer ID and total
+    const { data: order } = await supabaseClient.from('orders').select('customer_id, total_ugx, coins_awarded').eq('id', orderId).single();
+    
+    // 2. Update the status
+    await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId); 
+    
+    // 3. If moving to 'ready' or 'completed', give the coins (only if not already given)
+    if ((newStatus === 'ready' || newStatus === 'completed') && order && !order.coins_awarded) {
+        const coinsToGive = Math.floor(order.total_ugx / 1000); // 1 coin per 1,000 UGX
+        
+        if (coinsToGive > 0) {
+            // Mark order as coins awarded so we don't double-pay
+            await supabaseClient.from('orders').update({ coins_awarded: true }).eq('id', orderId);
+            
+            // Check if the customer already has a wallet for this restaurant
+            const { data: wallet } = await supabaseClient.from('loyalty_wallets')
+                .select('id, coins')
+                .eq('user_id', order.customer_id)
+                .eq('restaurant_id', myRestaurant.id)
+                .single();
+                
+            if (wallet) {
+                // Update existing wallet
+                await supabaseClient.from('loyalty_wallets')
+                    .update({ coins: wallet.coins + coinsToGive })
+                    .eq('id', wallet.id);
+            } else {
+                // Create a brand new wallet for this customer at this restaurant
+                await supabaseClient.from('loyalty_wallets')
+                    .insert([{ 
+                        user_id: order.customer_id, 
+                        restaurant_id: myRestaurant.id, 
+                        coins: coinsToGive 
+                    }]);
+            }
+        }
+    }
+    
+    fetchOrders();
 };
 
 async function fetchMenuItems() {
