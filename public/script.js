@@ -31,15 +31,20 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement) {
     else cart.push({ id, name, price, restaurantName, qty: 1 });
     
     // ===== UPSELL: SHOW DRINKS MODAL =====
-    // Check if the restaurant has ANY drinks uploaded
     const restaurantId = item.restaurant_id;
-    const restaurantDrinks = liveMenuItems.filter(d => d.restaurant_id === restaurantId && d.id !== item.id && (d.name.toLowerCase().includes('drink') || d.name.toLowerCase().includes('water') || d.name.toLowerCase().includes('soda') || d.name.toLowerCase().includes('juice') || d.name.toLowerCase().includes('coke') || d.name.toLowerCase().includes('beer')));
     
-    // If you have a specific way to detect drinks (like category_id), use that. 
-    // For now, we grab all items from that restaurant that aren't the current item to act as the "Drinks Menu"
-    const allDrinks = liveMenuItems.filter(d => d.restaurant_id === restaurantId && d.id !== item.id);
+    // Find all items from this restaurant, EXCEPT the one we just clicked
+    const otherItems = liveMenuItems.filter(d => d.restaurant_id === restaurantId && d.id !== item.id);
+    
+    // Filter to find ONLY drinks (we check if the category is 'Drinks' or if the name has drink keywords)
+    const allDrinks = otherItems.filter(d => {
+        const isDrinkCategory = d.category === 'Drinks' || (d.menu_categories && d.menu_categories.name === 'Drinks');
+        const isDrinkName = ['water', 'coke', 'soda', 'juice', 'beer', 'drink'].some(w => d.name.toLowerCase().includes(w));
+        return isDrinkCategory || isDrinkName;
+    });
 
-    if (allDrinks.length > 0 && !item.name.toLowerCase().includes('water') && !item.name.toLowerCase().includes('coke')) {
+    // If we found drinks, show the popup
+    if (allDrinks.length > 0) {
         showUpsellModal(allDrinks, restaurantName);
     }
     // =====================================
@@ -498,7 +503,7 @@ window.addSelectedUpsellToCart = function() {
     
     // Add the drink to the cart
     for (let i = 0; i < upsellQty; i++) {
-        addToCart(selectedUpsellDrink.id, selectedUpsellDrink.name, selectedUpsellDrink.price, selectedUpsellDrink.restaurantName, null);
+        addToCart(selectedUpsellDrink.id, selectedUpsellDrink.name, String(selectedUpsellDrink.price), selectedUpsellDrink.restaurantName, null);
     }
     
     // Close the modal
