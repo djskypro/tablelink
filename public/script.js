@@ -36,11 +36,11 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement) {
     // Find all items from this restaurant, EXCEPT the one we just clicked
     const otherItems = liveMenuItems.filter(d => d.restaurant_id === restaurantId && d.id !== item.id);
     
-    // Filter to find ONLY drinks (we check if the category is 'Drinks' or if the name has drink keywords)
+    // STRICT FILTER: Only keep items that are actually in the 'Drinks' category
     const allDrinks = otherItems.filter(d => {
-        const isDrinkCategory = d.category === 'Drinks' || (d.menu_categories && d.menu_categories.name === 'Drinks');
-        const isDrinkName = ['water', 'coke', 'soda', 'juice', 'beer', 'drink'].some(w => d.name.toLowerCase().includes(w));
-        return isDrinkCategory || isDrinkName;
+        // We check the relational join OR the category name if it's stored directly
+        const catName = d.menu_categories?.name || d.category;
+        return catName && catName.toLowerCase() === 'drinks';
     });
 
     // If we found drinks, show the popup
@@ -96,7 +96,7 @@ if (cartToggleBtn) cartToggleBtn.addEventListener('click', () => toggleCart(true
 if (closeCartBtn) closeCartBtn.addEventListener('click', () => toggleCart(false));
 if (cartOverlay) cartOverlay.addEventListener('click', () => toggleCart(false));
 async function fetchLiveMenu() {
-    let query = supabaseClient.from('menu_items').select(`*, restaurants ( name, location, cuisine, latitude, longitude, wait_time_mins, subscription_tier )`);
+    let query = supabaseClient.from('menu_items').select(`*, menu_categories(name), restaurants ( name, location, cuisine, latitude, longitude, wait_time_mins, subscription_tier )`);
     if (restIdFromUrl) { 
         query = query.eq('restaurant_id', restIdFromUrl); 
         if (searchInput) searchInput.style.display = 'none'; 
