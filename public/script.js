@@ -29,6 +29,11 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement, qty 
     const existingItem = cart.find(item => item.id === id);
     if (existingItem) existingItem.qty += qty;
     else cart.push({ id, name, price, restaurantName, qty: qty });
+
+    // Trigger the Toast Notification
+    if (typeof showToast === 'function') {
+        showToast(`${qty}x ${name} added!`);
+    }
     
     // ===== UPSELL: SHOW DRINKS MODAL =====
     const restaurantId = item.restaurant_id;
