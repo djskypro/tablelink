@@ -22,13 +22,13 @@ function toggleCart(open) {
     else { cartPanel.classList.remove('open'); cartOverlay.classList.remove('open'); }
 }
 
-window.addToCart = function(id, name, priceStr, restaurantName, btnElement) {
+window.addToCart = function(id, name, priceStr, restaurantName, btnElement, qty = 1) {
     const item = liveMenuItems.find(i => i.id === id);
     if (!item || !item.is_available) return; 
     const price = parseInt(priceStr.replace(/[^0-9]/g, ''), 10);
     const existingItem = cart.find(item => item.id === id);
-    if (existingItem) existingItem.qty += 1;
-    else cart.push({ id, name, price, restaurantName, qty: 1 });
+    if (existingItem) existingItem.qty += qty;
+    else cart.push({ id, name, price, restaurantName, qty: qty });
     
     // ===== UPSELL: SHOW DRINKS MODAL =====
     const restaurantId = item.restaurant_id;
@@ -501,13 +501,20 @@ window.changeUpsellQty = function(change) {
 window.addSelectedUpsellToCart = function() {
     if (!selectedUpsellDrink) return;
     
-    // Add the drink to the cart
-    for (let i = 0; i < upsellQty; i++) {
-        addToCart(selectedUpsellDrink.id, selectedUpsellDrink.name, String(selectedUpsellDrink.price), selectedUpsellDrink.restaurantName, null);
-    }
+    // Add the drink to the cart WITH the exact quantity
+    addToCart(
+        selectedUpsellDrink.id, 
+        selectedUpsellDrink.name, 
+        String(selectedUpsellDrink.price), 
+        selectedUpsellDrink.restaurantName, 
+        null,
+        upsellQty // <--- Pass the quantity here!
+    );
     
     // Close the modal
     document.getElementById('upsellDrinksModal').style.display = 'none';
+    
+    // Reset
     selectedUpsellDrink = null;
     upsellQty = 1;
 };
