@@ -31,11 +31,16 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement) {
     else cart.push({ id, name, price, restaurantName, qty: 1 });
     
     // ===== UPSELL: SHOW DRINKS MODAL =====
-    if (item.attached_drinks && item.attached_drinks.length > 0) {
-        const attachedDetails = item.attached_drinks.map(drId => liveMenuItems.find(d => d.id === drId)).filter(Boolean);
-        if (attachedDetails.length > 0) {
-            showUpsellModal(attachedDetails, restaurantName);
-        }
+    // Check if the restaurant has ANY drinks uploaded
+    const restaurantId = item.restaurant_id;
+    const restaurantDrinks = liveMenuItems.filter(d => d.restaurant_id === restaurantId && d.id !== item.id && (d.name.toLowerCase().includes('drink') || d.name.toLowerCase().includes('water') || d.name.toLowerCase().includes('soda') || d.name.toLowerCase().includes('juice') || d.name.toLowerCase().includes('coke') || d.name.toLowerCase().includes('beer')));
+    
+    // If you have a specific way to detect drinks (like category_id), use that. 
+    // For now, we grab all items from that restaurant that aren't the current item to act as the "Drinks Menu"
+    const allDrinks = liveMenuItems.filter(d => d.restaurant_id === restaurantId && d.id !== item.id);
+
+    if (allDrinks.length > 0 && !item.name.toLowerCase().includes('water') && !item.name.toLowerCase().includes('coke')) {
+        showUpsellModal(allDrinks, restaurantName);
     }
     // =====================================
 
@@ -425,36 +430,80 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
+
+let selectedUpsellDrink = null;
+let upsellQty = 1;
+
 window.showUpsellModal = function(drinks, restaurantName) {
     const modal = document.getElementById('upsellDrinksModal');
     const grid = document.getElementById('upsellDrinksGrid');
+    
+    // Reset state
+    selectedUpsellDrink = null;
+    upsellQty = 1;
+    
     grid.innerHTML = '';
     
-    drinks.forEach(drink => {
+    drinks.forEach((drink) => {
         grid.innerHTML += `
-            <div onclick="addToCart('${drink.id}', '${drink.name.replace(/'/g, "\\'")}', ${drink.price_ugx}, '${restaurantName.replace(/'/g, "\\'")}', null); document.getElementById('upsellDrinksModal').style.display='none';" style="cursor: pointer; background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
-                <img src="${drink.image_url || 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=200&h=200&fit=crop'}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-bottom: 8px;">
-                <p style="font-size: 0.85rem; font-weight: bold; margin: 0; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${drink.name}</p>
-                <p style="font-size: 0.75rem; color: #E85D04; font-weight: bold; margin: 4px 0 0;">+ UGX ${drink.price_ugx.toLocaleString()}</p>
+            <div id="drink-card-${drink.id}" onclick="selectUpsellDrink('${drink.id}', '${drink.name.replace(/'/g, "\'")}', ${drink.price_ugx}, '${restaurantName.replace(/'/g, "\'")}')" style="cursor: pointer; display: flex; align-items: center; gap: 15px; background: white; border: 2px solid #E2E8F0; border-radius: 16px; padding: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: all 0.2s;">
+                <img src="${drink.image_url || 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=200&h=200&fit=crop'}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                <div style="text-align: left;">
+                    <p style="font-size: 1rem; font-weight: bold; margin: 0; color: #0F172A;">${drink.name}</p>
+                    <p style="font-size: 0.85rem; color: #E85D04; font-weight: bold; margin: 4px 0 0;">UGX ${drink.price_ugx.toLocaleString()}</p>
+                </div>
             </div>
         `;
     });
+    
+    // Hide the bottom action bar initially until a drink is selected
+    document.getElementById('upsellActionBar').style.display = 'none';
     modal.style.display = 'flex';
 };
 
-window.updateUpsellCount = function(index, change) {
-    const el = document.getElementById(`upsell-count-${index}`);
-    if (!el) return;
-    let current = parseInt(el.textContent);
-    let newCount = current + change;
-    if (newCount < 1) newCount = 1;
-    el.textContent = newCount;
+window.selectUpsellDrink = function(id, name, price, restaurantName) {
+    // Store the selected drink
+    selectedUpsellDrink = { id, name, price, restaurantName };
+    upsellQty = 1;
+    
+    // Reset all cards to normal
+    document.querySelectorAll('[id^="drink-card-"]').forEach(card => {
+        card.style.borderColor = '#E2E8F0';
+        card.style.background = 'white';
+        card.style.transform = 'scale(1)';
+    });
+    
+    // Highlight the clicked card
+    const selectedCard = document.getElementById(`drink-card-${id}`);
+    if (selectedCard) {
+        selectedCard.style.borderColor = '#e85d04';
+        selectedCard.style.background = '#fff7ed';
+        selectedCard.style.transform = 'scale(1.02)';
+    }
+    
+    // Show the bottom action bar
+    document.getElementById('upsellActionBar').style.display = 'flex';
+    document.getElementById('upsellQtyDisplay').textContent = '1';
 };
 
-window.confirmUpsellDrink = function(id, name, price, restaurantName, index) {
-    const qty = parseInt(document.getElementById(`upsell-count-${index}`).textContent);
-    for (let i = 0; i < qty; i++) {
-        addToCart(id, name, price, restaurantName, null);
-    }
-    document.getElementById('upsellDrinksModal').style.display='none';
+window.changeUpsellQty = function(change) {
+    if (!selectedUpsellDrink) return;
+    upsellQty += change;
+    if (upsellQty < 1) upsellQty = 1;
+    document.getElementById('upsellQtyDisplay').textContent = upsellQty;
 };
+
+window.addSelectedUpsellToCart = function() {
+    if (!selectedUpsellDrink) return;
+    
+    // Add the drink to the cart
+    for (let i = 0; i < upsellQty; i++) {
+        addToCart(selectedUpsellDrink.id, selectedUpsellDrink.name, selectedUpsellDrink.price, selectedUpsellDrink.restaurantName, null);
+    }
+    
+    // Close the modal
+    document.getElementById('upsellDrinksModal').style.display = 'none';
+    selectedUpsellDrink = null;
+    upsellQty = 1;
+};
+

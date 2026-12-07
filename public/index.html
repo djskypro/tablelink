@@ -211,10 +211,24 @@
 
     <!-- UPSELL DRINKS MODAL -->
     <div id="upsellDrinksModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
-        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); width: 100%; max-width: 400px; border-radius: 24px; padding: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center;">
-            <h2 style="margin-top: 0; color: #0F172A; font-size: 1.4rem;">🥤 Add a Drink?</h2>
-            <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 20px;">Complete your meal with a cold drink.</p>
-            <div id="upsellDrinksGrid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; max-height: 250px; overflow-y: auto;"></div>
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); width: 100%; max-width: 400px; border-radius: 24px; padding: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column; max-height: 85vh;">
+            
+            <h2 style="margin-top: 0; color: #0F172A; font-size: 1.4rem; text-align: center;">🥤 Add a Drink?</h2>
+            <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 15px; text-align: center;">Complete your meal with a cold drink.</p>
+            
+            <!-- Drink List -->
+            <div id="upsellDrinksGrid" style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-bottom: 15px; flex: 1;"></div>
+            
+            <!-- Action Bar (Hidden by default) -->
+            <div id="upsellActionBar" style="display: none; align-items: center; justify-content: space-between; gap: 15px; background: #F8FAFC; padding: 15px; border-radius: 16px; margin-bottom: 15px; border: 1px solid #E2E8F0;">
+                <div style="display: flex; align-items: center; gap: 10px; background: white; border: 1px solid #CBD5E1; border-radius: 20px; padding: 4px;">
+                    <button onclick="changeUpsellQty(-1)" style="background: #F1F5F9; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; font-size: 1.2rem; cursor: pointer;">-</button>
+                    <span id="upsellQtyDisplay" style="font-weight: bold; font-size: 1rem; width: 20px; text-align: center;">1</span>
+                    <button onclick="changeUpsellQty(1)" style="background: #e85d04; color: white; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; font-size: 1.2rem; cursor: pointer;">+</button>
+                </div>
+                <button onclick="addSelectedUpsellToCart()" style="flex: 1; background: #0F172A; color: white; border: none; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer;">Add to Cart</button>
+            </div>
+
             <button onclick="document.getElementById('upsellDrinksModal').style.display='none'" style="width: 100%; background: #F1F5F9; color: #475569; border: none; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer;">No thanks, just the food</button>
         </div>
     </div>
