@@ -654,7 +654,7 @@ async function fetchDrinks() {
     });
 }
 
-document.getElementById('add-drink-btn')?.addEventListener('click', async () => {
+window.uploadDrink = async function() {
     const name = document.getElementById('drink-name').value.trim();
     const price = parseInt(document.getElementById('drink-price').value, 10);
     const fileInput = document.getElementById('drink-image');
@@ -690,7 +690,7 @@ document.getElementById('add-drink-btn')?.addEventListener('click', async () => 
         fetchDrinks(); 
     }
     btn.textContent = "Upload Drink"; btn.disabled = false;
-});
+};
 
 window.openAttachDrinkModal = async function() {
     document.getElementById('attachDrinkModal').style.display = 'flex';
