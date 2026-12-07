@@ -208,6 +208,34 @@
 </head>
 <body>
     
+    
+    <!-- GPS MODAL -->
+    <div class="modal-overlay" id="gpsModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 9999;">
+        <div class="modal-box" style="background: white; padding: 20px; border-radius: 16px; width: 100%; max-width: 600px; display: flex; flex-direction: column;">
+            <h3 style="margin-top: 0; color: #0F172A; display: flex; justify-content: space-between;">
+                📍 Set Restaurant Location
+                <span onclick="closeGpsModal()" style="cursor: pointer; color: #EF4444;">✖</span>
+            </h3>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <input type="text" id="gpsSearchInput" placeholder="Search for an address..." style="flex: 1; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: inherit;">
+                <button onclick="window.searchGpsLocation()" style="background: #3B82F6; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer;">Search</button>
+                <button onclick="window.useCurrentLocation()" style="background: #10B981; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer;">📍 My Location</button>
+            </div>
+
+            <!-- The Map goes here -->
+            <div id="gpsMapContainer" style="height: 300px; width: 100%; border-radius: 12px; border: 1px solid #E2E8F0; z-index: 1;"></div>
+            
+            <p style="font-size: 0.85rem; color: #64748B; margin-top: 10px; text-align: center;">Drag the pin to the exact location of your restaurant.</p>
+            
+            <button class="btn-primary" onclick="window.saveConfirmedLocation()" style="margin-top: 15px; padding: 15px; font-size: 1rem;">✅ Confirm Location</button>
+        </div>
+    </div>
+    <style>
+        /* CSS to make the modal show when the 'open' class is added */
+        #gpsModal.open { display: flex !important; }
+    </style>
+
     <!-- Floating liquid-glass top nav -->
     <nav class="dash-glass-nav" aria-label="Dashboard navigation">
       <div class="dash-glass-nav__scroll">
