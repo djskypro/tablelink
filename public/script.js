@@ -29,6 +29,16 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement) {
     const existingItem = cart.find(item => item.id === id);
     if (existingItem) existingItem.qty += 1;
     else cart.push({ id, name, price, restaurantName, qty: 1 });
+    
+    // ===== UPSELL: SHOW DRINKS MODAL =====
+    if (item.attached_drinks && item.attached_drinks.length > 0) {
+        const attachedDetails = item.attached_drinks.map(drId => liveMenuItems.find(d => d.id === drId)).filter(Boolean);
+        if (attachedDetails.length > 0) {
+            showUpsellModal(attachedDetails, restaurantName);
+        }
+    }
+    // =====================================
+
     renderCart(); 
     if (btnElement) {
         const originalText = btnElement.innerHTML;
@@ -414,3 +424,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.warn("Auto-redirect check failed:", err);
     }
 });
+
+window.showUpsellModal = function(drinks, restaurantName) {
+    const modal = document.getElementById('upsellDrinksModal');
+    const grid = document.getElementById('upsellDrinksGrid');
+    grid.innerHTML = '';
+    
+    drinks.forEach(drink => {
+        grid.innerHTML += `
+            <div onclick="addToCart('${drink.id}', '${drink.name.replace(/'/g, "\\'")}', ${drink.price_ugx}, '${restaurantName.replace(/'/g, "\\'")}', null); document.getElementById('upsellDrinksModal').style.display='none';" style="cursor: pointer; background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                <img src="${drink.image_url || 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=200&h=200&fit=crop'}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-bottom: 8px;">
+                <p style="font-size: 0.85rem; font-weight: bold; margin: 0; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${drink.name}</p>
+                <p style="font-size: 0.75rem; color: #E85D04; font-weight: bold; margin: 4px 0 0;">+ UGX ${drink.price_ugx.toLocaleString()}</p>
+            </div>
+        `;
+    });
+    modal.style.display = 'flex';
+};
