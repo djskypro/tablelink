@@ -535,31 +535,34 @@ window.addSelectedUpsellToCart = function() {
     const originalText = btn.innerHTML;
     const originalBg = btn.style.background;
     
-    // 1. Show loading state on the popup button
+    // 1. Lock the button and play the 5s animation FIRST
     btn.innerHTML = "⏳ Adding...";
     btn.style.background = "#CBD5E1";
     btn.style.color = "#475569";
     btn.disabled = true;
 
-    // Add the drink to the cart
-    addToCart(
-        selectedUpsellDrink.id, 
-        selectedUpsellDrink.name, 
-        String(selectedUpsellDrink.price), 
-        selectedUpsellDrink.restaurantName, 
-        null,
-        upsellQty
-    );
-    
-    // 2. After 5 seconds, show success
+    // 2. Wait 5 seconds
     setTimeout(() => {
+        // Show success on the button
         btn.innerHTML = "✅ Sent to Cart";
         btn.style.background = "#10B981";
         btn.style.color = "white";
         
-        // 3. After 1.5 more seconds, close popup and reset
+        // 3. Add the item to the cart NOW (after the delay)
+        addToCart(
+            selectedUpsellDrink.id, 
+            selectedUpsellDrink.name, 
+            String(selectedUpsellDrink.price), 
+            selectedUpsellDrink.restaurantName, 
+            null,
+            upsellQty
+        );
+        
+        // 4. Wait 1.5 seconds, then close the popup
         setTimeout(() => {
             document.getElementById('upsellDrinksModal').style.display = 'none';
+            
+            // Reset the button for next time
             btn.innerHTML = originalText;
             btn.style.background = originalBg;
             btn.style.color = "";
