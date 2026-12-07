@@ -61,11 +61,31 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement, qty 
 
     renderCart(); 
     if (btnElement) {
+        // Save the original look of the button
         const originalText = btnElement.innerHTML;
-        btnElement.innerHTML = "✅ Added!";
-        btnElement.style.background = "#2a9d8f"; btnElement.style.color = "white";
+        const originalBg = btnElement.style.background;
+        
+        // 1. Show loading state
+        btnElement.innerHTML = "⏳ Adding...";
+        btnElement.style.background = "#CBD5E1";
+        btnElement.style.color = "#475569";
         btnElement.disabled = true;
-        setTimeout(() => { btnElement.innerHTML = originalText; btnElement.style.background = ""; btnElement.style.color = ""; btnElement.disabled = false; }, 1500);
+        
+        // 2. After 5 seconds, show success and reset
+        setTimeout(() => {
+            btnElement.innerHTML = "✅ Sent to Cart";
+            btnElement.style.background = "#10B981"; // Green success color
+            btnElement.style.color = "white";
+            
+            // 3. After another 1.5 seconds, reset back to normal
+            setTimeout(() => {
+                btnElement.innerHTML = originalText;
+                btnElement.style.background = originalBg;
+                btnElement.style.color = "";
+                btnElement.disabled = false;
+            }, 1500);
+            
+        }, 5000); // 5 seconds delay
     }
 };
 
