@@ -531,21 +531,43 @@ window.changeUpsellQty = function(change) {
 window.addSelectedUpsellToCart = function() {
     if (!selectedUpsellDrink) return;
     
-    // Add the drink to the cart WITH the exact quantity
+    const btn = document.getElementById('upsellAddBtn');
+    const originalText = btn.innerHTML;
+    const originalBg = btn.style.background;
+    
+    // 1. Show loading state on the popup button
+    btn.innerHTML = "⏳ Adding...";
+    btn.style.background = "#CBD5E1";
+    btn.style.color = "#475569";
+    btn.disabled = true;
+
+    // Add the drink to the cart
     addToCart(
         selectedUpsellDrink.id, 
         selectedUpsellDrink.name, 
         String(selectedUpsellDrink.price), 
         selectedUpsellDrink.restaurantName, 
         null,
-        upsellQty // <--- Pass the quantity here!
+        upsellQty
     );
     
-    // Close the modal
-    document.getElementById('upsellDrinksModal').style.display = 'none';
-    
-    // Reset
-    selectedUpsellDrink = null;
-    upsellQty = 1;
+    // 2. After 5 seconds, show success
+    setTimeout(() => {
+        btn.innerHTML = "✅ Sent to Cart";
+        btn.style.background = "#10B981";
+        btn.style.color = "white";
+        
+        // 3. After 1.5 more seconds, close popup and reset
+        setTimeout(() => {
+            document.getElementById('upsellDrinksModal').style.display = 'none';
+            btn.innerHTML = originalText;
+            btn.style.background = originalBg;
+            btn.style.color = "";
+            btn.disabled = false;
+            selectedUpsellDrink = null;
+            upsellQty = 1;
+        }, 1500);
+        
+    }, 5000); // 5 seconds delay
 };
 
