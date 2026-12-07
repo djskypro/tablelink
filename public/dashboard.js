@@ -111,12 +111,12 @@ window.updateWaitTime = async function(mins, btnElement) {
     if (error) { alert("Error: " + error.message); btnElement.classList.remove('active'); }
 };
 
-document.getElementById('update-gps-btn').addEventListener('click', function() {
+window.updateGPS = function() {
     if (!myRestaurant) return alert("Create your restaurant first!");
     let startLat = myRestaurant.latitude || 0.3476;
     let startLng = myRestaurant.longitude || 32.5825;
     openGpsMap(startLat, startLng);
-});
+};
 
 function openGpsMap(lat, lng) {
     document.getElementById('gpsModal').classList.add('open');
