@@ -30,6 +30,11 @@ window.addToCart = function(id, name, priceStr, restaurantName, btnElement, qty 
     if (existingItem) existingItem.qty += qty;
     else cart.push({ id, name, price, restaurantName, qty: qty });
 
+    // Show the Toast popup!
+    if (typeof showToast === 'function') {
+        showToast(qty + "x " + name + " added to cart!");
+    }
+
     // Trigger the Toast Notification
     if (typeof showToast === 'function') {
         showToast(`${qty}x ${name} added!`);
