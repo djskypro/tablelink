@@ -45,7 +45,7 @@ body { background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font
 
 .restaurant-card { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s; display: flex; flex-direction: column; }
 .restaurant-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12); }
-.card-image { height: 220px; background-size: cover; background-position: center; position: relative; }
+.card-image { aspect-ratio: 1 / 1; width: 100%; background-size: cover; background-position: center; position: relative; }
 .card-badge { position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.95); color: var(--text); padding: 6px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; backdrop-filter: blur(8px); text-transform: uppercase; letter-spacing: 0.5px; }
 .card-body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
 .card-body h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
@@ -336,3 +336,5 @@ body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
     50% { transform: scale(1.05); }
     100% { transform: scale(1); }
 }
+
+.restaurant-card > div:not(.card-image) { padding: 20px; }
