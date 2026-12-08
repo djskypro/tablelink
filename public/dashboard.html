@@ -274,7 +274,22 @@
                 </div>
             </div>
 
-            <div id="dashboard-section" style="display: none;">
+            
+    <div id="dashboard-section" style="display: none;">
+        <!-- RESTAURANT PROFILE CARD -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h3>🏪 Restaurant Profile</h3>
+            <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 15px;">This information is shown to customers when they click on your restaurant.</p>
+            
+            <input type="text" id="profile-phone" placeholder="Phone Number (e.g., +256 700 000000)" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #CBD5E1;">
+            <textarea id="profile-about" placeholder="About Us (e.g., The best local food in Kampala...)" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #CBD5E1; height: 80px; font-family: inherit;"></textarea>
+            
+            <label style="font-size:0.85rem; font-weight:bold; color:#64748B; display:block; margin-bottom:5px;">Cover Photo (Optional)</label>
+            <input type="file" id="profile-cover" accept="image/*" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #CBD5E1;">
+            
+            <button id="save-profile-btn" class="btn-primary" style="width:100%;">Save Profile</button>
+        </div>
+
                 <div id="tab-overview" class="tab-section active">
                     <div class="stats-grid">
                         <div class="stat-card"><h3>Live Orders</h3><div class="value" id="stat-live-orders">0</div></div>

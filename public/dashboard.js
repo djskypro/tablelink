@@ -76,6 +76,12 @@ async function initDashboard() {
         } else {
             myRestaurant = restaurants[0];
             document.getElementById('dashboard-section').style.display = 'block';
+            
+            // Load Profile Data
+            if (document.getElementById('profile-phone')) {
+                document.getElementById('profile-phone').value = myRestaurant.phone_number || '';
+                document.getElementById('profile-about').value = myRestaurant.about_us || '';
+            }
 
             const { data: categories } = await supabaseClient.from('menu_categories').select('id').eq('restaurant_id', myRestaurant.id).limit(1);
             if (categories && categories.length > 0) myCategoryId = categories[0].id;
@@ -735,3 +741,42 @@ window.saveAttachedDrinks = function() {
     
     document.getElementById('attachDrinkModal').style.display = 'none';
 };
+
+document.getElementById('save-profile-btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('save-profile-btn');
+    const phone = document.getElementById('profile-phone').value.trim();
+    const about = document.getElementById('profile-about').value.trim();
+    const fileInput = document.getElementById('profile-cover');
+    
+    btn.textContent = "Saving..."; btn.disabled = true;
+    let coverUrl = myRestaurant.cover_image_url || null;
+
+    // Handle image upload if they picked a new one
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0]; 
+        const fileExt = file.name.split('.').pop(); 
+        const filePath = `covers/${myRestaurant.id}_${Date.now()}.${fileExt}`;
+        
+        const { error: uploadError } = await supabaseClient.storage.from('menu-images').upload(filePath, file);
+        if (!uploadError) {
+            coverUrl = supabaseClient.storage.from('menu-images').getPublicUrl(filePath).data.publicUrl;
+        }
+    }
+
+    // Update database
+    const { error } = await supabaseClient.from('restaurants').update({ 
+        phone_number: phone, 
+        about_us: about,
+        cover_image_url: coverUrl
+    }).eq('id', myRestaurant.id);
+
+    if (error) {
+        alert("Error saving profile: " + error.message);
+    } else {
+        alert("✅ Profile saved successfully!");
+        myRestaurant.phone_number = phone;
+        myRestaurant.about_us = about;
+        myRestaurant.cover_image_url = coverUrl;
+    }
+    btn.textContent = "Save Profile"; btn.disabled = false;
+});
