@@ -189,7 +189,10 @@ function renderMenu(items) {
             <div class="card-body">
                 <h3>${item.name} ${waitBadge} ${distanceHtml}</h3>
                 <div style="margin: 4px 0;"><span class="display-stars" style="color:#fbbf24; font-size:0.9rem;">${generateStars(avgRating)}</span><span class="rating-text" style="font-size:0.8rem; color:#6b6b6b;">(${avgRating} • ${ratingCount})</span></div>
-                <p class="card-cuisine">${restName} • ${restLoc}</p>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin: 5px 0;">
+                    <p class="card-cuisine" style="margin: 0;">${restName} • ${restLoc}</p>
+                    <button onclick='openRestaurantProfile(${JSON.stringify(item.restaurants).replace(/'/g, "&#39;")}, "${item.image_url}")' style="background: #F1F5F9; border: 1px solid #E2E8F0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">🏪</button>
+                </div>
                 <p class="card-signature">🍴 ${item.description || 'Delicious meal'}</p>
                 <div class="card-meta"><span style="font-size:1.1rem; font-weight:700; color:#e85d04;">UGX ${item.price_ugx.toLocaleString()}</span></div>
                 ${buttonHtml}
