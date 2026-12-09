@@ -189,9 +189,13 @@ function renderMenu(items) {
             <div class="card-body">
                 <h3>${item.name} ${waitBadge} ${distanceHtml}</h3>
                 <div style="margin: 4px 0;"><span class="display-stars" style="color:#fbbf24; font-size:0.9rem;">${generateStars(avgRating)}</span><span class="rating-text" style="font-size:0.8rem; color:#6b6b6b;">(${avgRating} • ${ratingCount})</span></div>
-                <div style="display: flex; align-items: center; justify-content: space-between; margin: 5px 0;">
-                    <p class="card-cuisine" style="margin: 0;">${restName} • ${restLoc}</p>
-                    <button onclick='openRestaurantProfile(${JSON.stringify(item.restaurants).replace(/'/g, "&#39;")}, "${item.image_url}")' style="background: #F1F5F9; border: 1px solid #E2E8F0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">🏪</button>
+                
+                <div onclick='openRestaurantProfile(${JSON.stringify(item.restaurants).replace(/'/g, "&#39;")}, "${item.image_url}")' style="display: flex; align-items: center; gap: 10px; margin: 10px 0; cursor: pointer;">
+                    <img src="${item.restaurants?.cover_image_url || item.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop'}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #E2E8F0;">
+                    <div>
+                        <p style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;">${restName}</p>
+                        <p style="margin: 0; font-size: 0.8rem; color: #64748B;">📍 ${restLoc}</p>
+                    </div>
                 </div>
                 <p class="card-signature">🍴 ${item.description || 'Delicious meal'}</p>
                 <div class="card-meta"><span style="font-size:1.1rem; font-weight:700; color:#e85d04;">UGX ${item.price_ugx.toLocaleString()}</span></div>
@@ -577,3 +581,41 @@ window.addSelectedUpsellToCart = function() {
     }, 5000); // 5 seconds delay
 };
 
+
+window.openRestaurantProfile = function(restaurantData, fallbackImage) {
+    const modal = document.getElementById('restaurantProfileModal');
+    if (!modal) return; // Safety check
+    
+    // Fill in the data with smart placeholders
+    document.getElementById('profileRestName').textContent = restaurantData.name || 'Restaurant';
+    document.getElementById('profileRestCuisine').textContent = restaurantData.cuisine || 'Local Cuisine';
+    
+    // Placeholder for About Us
+    document.getElementById('profileAboutText').textContent = restaurantData.about_us || 'Welcome to our restaurant! We serve delicious meals prepared with love. Tap "Menu" to see our dishes.';
+    
+    // Placeholder for Location
+    document.getElementById('profileLocationText').textContent = restaurantData.location || 'Kampala, Uganda';
+    
+    // Set images with fallbacks
+    const coverImg = document.getElementById('profileCoverImg');
+    coverImg.src = restaurantData.cover_image_url || fallbackImage || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=400&fit=crop';
+    
+    const logoImg = document.getElementById('profileLogoImg');
+    logoImg.src = restaurantData.cover_image_url || fallbackImage || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop';
+
+    // Set Phone Action
+    const callBtn = document.getElementById('profileCallBtn');
+    if (restaurantData.phone_number) {
+        callBtn.onclick = () => window.location.href = 'tel:' + restaurantData.phone_number;
+        callBtn.style.opacity = '1';
+    } else {
+        callBtn.onclick = () => alert("This restaurant hasn't added a phone number yet.");
+        callBtn.style.opacity = '0.5';
+    }
+
+    // Save location for the map button
+    window.currentRestLocation = restaurantData.location || 'Kampala, Uganda';
+
+    // Show modal
+    modal.style.display = 'flex';
+};
